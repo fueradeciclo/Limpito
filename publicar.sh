@@ -1,31 +1,44 @@
 #!/bin/zsh
 # Publica una nueva versión al repo para que los boxes se actualicen solos.
-# Uso:  ./publicar.sh xuper  <archivo.apk>
-#       ./publicar.sh inicio <archivo.apk>
+# Uso:  ./publicar.sh <componente> <archivo.apk>
+#   componentes: inicio | xuper | fcz | hydra
+#     inicio = launcher propio (com.sebas.tvhome)
+#     xuper  = Xuper NF        (com.android.mgstxNF)
+#     fcz    = XuperFCZ        (com.fczx.xuper)
+#     hydra  = Xuper Hydra     (com.netxxus.vip)
+# Ojo: el componente tiene que existir también en el updater de Limpito (COMPONENTS en Updater.java),
+# o los boxes no lo instalan aunque esté en el repo.
 set -e
 cd "${0:A:h}"
 BT=~/android-build/sdk/build-tools/34.0.0
 command -v "$BT/aapt2" >/dev/null || BT=""
 AAPT="${BT:+$BT/}aapt2"
 COMP="$1"; F="$2"
-[[ "$COMP" == "xuper" || "$COMP" == "inicio" ]] || { echo "Uso: ./publicar.sh <xuper|inicio> <apk>"; exit 2; }
+
+case "$COMP" in
+  inicio) DEST="apks/Inicio.apk";    THIRD=0 ;;
+  xuper)  DEST="apks/XuperTV.apk";   THIRD=1 ;;
+  fcz)    DEST="apks/XuperFCZ.apk";  THIRD=1 ;;
+  hydra)  DEST="apks/XuperHydra.apk";THIRD=1 ;;
+  *) echo "Uso: ./publicar.sh <inicio|xuper|fcz|hydra> <apk>"; exit 2 ;;
+esac
 [[ -f "$F" ]] || { echo "No existe: $F"; exit 2; }
 
-# Xuper es de terceros: se valida que corra en estos boxes antes de publicar.
-[[ "$COMP" == "xuper" ]] && ./validar-apk.sh "$F"
+# Las apps de terceros (Xuper y sus mods) se validan antes de publicar.
+[[ "$THIRD" == 1 ]] && ./validar-apk.sh "$F"
 
 CODE=$("$AAPT" dump badging "$F" 2>/dev/null | grep -m1 "^package:" | grep -oE "versionCode='[0-9]+'" | grep -oE "[0-9]+")
 NAME=$("$AAPT" dump badging "$F" 2>/dev/null | grep -m1 "^package:" | grep -oE "versionName='[^']+'" | sed "s/versionName='//;s/'//")
 [[ -n "$CODE" ]] || { echo "No pude leer el versionCode."; exit 1; }
-DEST="apks/$([[ $COMP == xuper ]] && echo XuperTV.apk || echo Inicio.apk)"
 cp "$F" "$DEST"
 
-# Actualiza el versionCode del componente en version.json.
-python3 -I - "$COMP" "$CODE" <<'PY'
+# Actualiza (o crea) la entrada del componente en version.json.
+python3 -I - "$COMP" "$CODE" "$DEST" <<'PY'
 import json, sys
-comp, code = sys.argv[1], int(sys.argv[2])
+comp, code, dest = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 d = json.load(open("version.json"))
-d[comp]["versionCode"] = code
+d.setdefault(comp, {})["versionCode"] = code
+d[comp]["url"] = dest
 json.dump(d, open("version.json", "w"), indent=2, ensure_ascii=False)
 PY
 
