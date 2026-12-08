@@ -11,5 +11,9 @@
   "fcz": {
     "versionCode": 50200,
     "url": "apks/XuperFCZ.apk"
+  },
+  "hydra": {
+    "versionCode": 49981,
+    "url": "apks/XuperHydra.apk"
   }
 }
