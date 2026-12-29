@@ -1,15 +1,15 @@
 {
-  "_comment": "Cada box revisa esto al encender y cada 6 h. Si versionCode > el instalado, baja la url e instala. NF (xuper) se saco: dejo de funcionar (2026-12-08).",
+  "_comment": "Cada box revisa esto al encender y cada 6 h. Si versionCode > el instalado, baja la url e instala. xuper = Mi Hogar TV 2.0 (package com.android.mgstxNF); su APK pesa 103 MB, mas que el limite de 100 MB de GitHub, asi que va como release asset (url absoluta). FCZ se saco el 2026-12-29 (dejo de funcionar): los boxes 3.4 lo desinstalan solos por MANAGED.",
   "inicio": {
     "versionCode": 2,
     "url": "apks/Inicio.apk"
   },
-  "fcz": {
-    "versionCode": 50200,
-    "url": "apks/XuperFCZ.apk"
-  },
   "hydra": {
     "versionCode": 49981,
     "url": "apks/XuperHydra.apk"
+  },
+  "xuper": {
+    "versionCode": 43501,
+    "url": "https://github.com/fueradeciclo/Limpito/releases/download/mihogar-v2.0/MiHogarTV.apk"
   }
 }
